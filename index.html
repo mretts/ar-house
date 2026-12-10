@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <title>Дом в дополненной реальности</title>
+  <title>Дом и дерево в дополненной реальности</title>
 
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/aframe/build/aframe-ar.js"></script>
@@ -43,6 +43,31 @@
       color: #a9dcff;
     }
   </style>
+
+  <script>
+    // Поворачивает объект к камере вокруг вертикальной оси маркера.
+    AFRAME.registerComponent('face-camera', {
+      init: function () {
+        this.cameraPosition = new THREE.Vector3();
+      },
+
+      tick: function () {
+        const camera = this.el.sceneEl.camera;
+        const parent = this.el.object3D.parent;
+
+        if (!camera || !parent) return;
+
+        camera.getWorldPosition(this.cameraPosition);
+        parent.worldToLocal(this.cameraPosition);
+
+        const position = this.el.object3D.position;
+        const dx = this.cameraPosition.x - position.x;
+        const dz = this.cameraPosition.z - position.z;
+
+        this.el.object3D.rotation.y = Math.atan2(dx, dz);
+      }
+    });
+  </script>
 </head>
 
 <body>
@@ -60,51 +85,74 @@
     arjs="sourceType: webcam; debugUIEnabled: false;"
   >
     <a-marker id="hiro" preset="hiro" emitevents="true">
-      <!-- Стены -->
-      <a-box
-        position="0 .35 0"
-        width="1.2"
-        height=".7"
-        depth=".9"
-        color="#f0c987"
-      ></a-box>
 
-      <!-- Крыша -->
-      <a-cone
-        radius-bottom=".92"
-        radius-top="0"
-        segments-radial="4"
-        height=".55"
-        position="0 .975 0"
-        rotation="0 45 0"
-        color="#af4739"
-      ></a-cone>
+      <!-- Дом поворачивается дверью к камере -->
+      <a-entity position="-0.35 0 0" face-camera>
+        <!-- Стены -->
+        <a-box
+          position="0 0.35 0"
+          width="1.2"
+          height="0.7"
+          depth="0.9"
+          color="#f0c987"
+        ></a-box>
 
-      <!-- Дверь -->
-      <a-box
-        position="0 .20 .46"
-        width=".24"
-        height=".4"
-        depth=".03"
-        color="#59382b"
-      ></a-box>
+        <!-- Крыша -->
+        <a-cone
+          radius-bottom="0.92"
+          radius-top="0"
+          segments-radial="4"
+          height="0.55"
+          position="0 0.975 0"
+          rotation="0 45 0"
+          color="#af4739"
+        ></a-cone>
 
-      <!-- Окна -->
-      <a-box
-        position="-.36 .39 .46"
-        width=".22"
-        height=".22"
-        depth=".03"
-        color="#4798c6"
-      ></a-box>
+        <!-- Дверь -->
+        <a-box
+          position="0 0.2 0.46"
+          width="0.24"
+          height="0.4"
+          depth="0.03"
+          color="#59382b"
+        ></a-box>
 
-      <a-box
-        position=".36 .39 .46"
-        width=".22"
-        height=".22"
-        depth=".03"
-        color="#4798c6"
-      ></a-box>
+        <!-- Окна -->
+        <a-box
+          position="-0.36 0.39 0.46"
+          width="0.22"
+          height="0.22"
+          depth="0.03"
+          color="#4798c6"
+        ></a-box>
+
+        <a-box
+          position="0.36 0.39 0.46"
+          width="0.22"
+          height="0.22"
+          depth="0.03"
+          color="#4798c6"
+        ></a-box>
+      </a-entity>
+
+      <!-- Одно дерево рядом с домом -->
+      <a-entity position="0.75 0 0">
+        <!-- Ствол -->
+        <a-cylinder
+          position="0 0.25 0"
+          radius="0.08"
+          height="0.5"
+          color="#79512d"
+        ></a-cylinder>
+
+        <!-- Крона -->
+        <a-sphere
+          position="0 0.7 0"
+          radius="0.35"
+          color="#348a45"
+        ></a-sphere>
+      </a-entity>
+
     </a-marker>
 
     <a-entity camera></a-entity>
@@ -116,7 +164,7 @@
 
     marker.addEventListener('markerFound', () => {
       hint.textContent =
-        'Дом появился. Смените ракурс, сохраняя маркер в кадре.';
+        'Дом и дерево появились. Сохраняйте маркер в кадре.';
     });
 
     marker.addEventListener('markerLost', () => {
