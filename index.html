@@ -78,69 +78,74 @@
     arjs="sourceType: webcam; debugUIEnabled: false;"
   >
     <a-marker id="hiro" preset="hiro" emitevents="true">
-      <a-entity id="objects">
 
-        <!-- Дом -->
-        <a-entity position="-0.35 0 0">
-          <a-box
-            position="0 0.35 0"
-            width="1.2"
-            height="0.7"
-            depth="0.9"
-            color="#f0c987"
-          ></a-box>
+      <!-- Поворот для маркера на вертикальном экране -->
+      <a-entity rotation="90 0 0">
+        <!-- Дом и дерево вращаются вместе -->
+        <a-entity id="objects" scale="0.6 0.6 0.6">
 
-          <a-cone
-            radius-bottom="0.92"
-            radius-top="0"
-            segments-radial="4"
-            height="0.55"
-            position="0 0.975 0"
-            rotation="0 45 0"
-            color="#af4739"
-          ></a-cone>
+          <!-- Дом -->
+          <a-entity position="-0.35 0 0">
+            <a-box
+              position="0 0.35 0"
+              width="1.2"
+              height="0.7"
+              depth="0.9"
+              color="#f0c987"
+            ></a-box>
 
-          <a-box
-            position="0 0.2 0.46"
-            width="0.24"
-            height="0.4"
-            depth="0.03"
-            color="#59382b"
-          ></a-box>
+            <a-cone
+              radius-bottom="0.92"
+              radius-top="0"
+              segments-radial="4"
+              height="0.55"
+              position="0 0.975 0"
+              rotation="0 45 0"
+              color="#af4739"
+            ></a-cone>
 
-          <a-box
-            position="-0.36 0.39 0.46"
-            width="0.22"
-            height="0.22"
-            depth="0.03"
-            color="#4798c6"
-          ></a-box>
+            <a-box
+              position="0 0.2 0.46"
+              width="0.24"
+              height="0.4"
+              depth="0.03"
+              color="#59382b"
+            ></a-box>
 
-          <a-box
-            position="0.36 0.39 0.46"
-            width="0.22"
-            height="0.22"
-            depth="0.03"
-            color="#4798c6"
-          ></a-box>
+            <a-box
+              position="-0.36 0.39 0.46"
+              width="0.22"
+              height="0.22"
+              depth="0.03"
+              color="#4798c6"
+            ></a-box>
+
+            <a-box
+              position="0.36 0.39 0.46"
+              width="0.22"
+              height="0.22"
+              depth="0.03"
+              color="#4798c6"
+            ></a-box>
+          </a-entity>
+
+          <!-- Дерево -->
+          <a-entity position="0.75 0 0">
+            <a-cylinder
+              position="0 0.25 0"
+              radius="0.08"
+              height="0.5"
+              color="#79512d"
+            ></a-cylinder>
+
+            <a-sphere
+              position="0 0.7 0"
+              radius="0.35"
+              color="#348a45"
+            ></a-sphere>
+          </a-entity>
+
         </a-entity>
-
-        <!-- Дерево -->
-        <a-entity position="0.75 0 0">
-          <a-cylinder
-            position="0 0.25 0"
-            radius="0.08"
-            height="0.5"
-            color="#79512d"
-          ></a-cylinder>
-
-          <a-sphere
-            position="0 0.7 0"
-            radius="0.35"
-            color="#348a45"
-          ></a-sphere>
-        </a-entity>
-
       </a-entity>
     </a-marker>
 
@@ -169,7 +174,8 @@
     const objects = document.getElementById('objects');
 
     marker.addEventListener('markerFound', () => {
-      hint.textContent = 'Нажимайте или удерживайте кнопки, чтобы вращать дом и дерево.';
+      hint.textContent =
+        'Нажимайте или удерживайте кнопки, чтобы вращать дом и дерево.';
     });
 
     marker.addEventListener('markerLost', () => {
@@ -211,7 +217,6 @@
       button.addEventListener('pointercancel', stopRotating);
       button.addEventListener('lostpointercapture', stopRotating);
 
-      // Поддержка управления с клавиатуры.
       button.addEventListener('click', (event) => {
         if (event.detail === 0) rotate(direction * 30);
       });
@@ -219,189 +224,6 @@
 
     setupButton('left', -1);
     setupButton('right', 1);
-  </script>
-</body>
-</html>
-<!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-
-  <title>Дом и дерево в дополненной реальности</title>
-
-  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/aframe/build/aframe-ar.js"></script>
-
-  <style>
-    html, body {
-      width: 100%;
-      height: 100%;
-      margin: 0;
-      overflow: hidden;
-      touch-action: none;
-    }
-
-    a-scene {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
-
-    #hint {
-      position: fixed;
-      z-index: 10;
-      left: 1rem;
-      right: 1rem;
-      bottom: 1rem;
-      margin: 0;
-      padding: 0.75rem;
-      border-radius: 0.5rem;
-      background: rgba(23, 51, 74, 0.95);
-      color: white;
-      font: 16px system-ui, sans-serif;
-      text-align: center;
-    }
-
-    #hint a {
-      color: #a9dcff;
-    }
-  </style>
-</head>
-
-<body>
-  <p id="hint" role="status">
-    Разрешите доступ к камере и наведите её на
-    <a
-      href="https://raw.githubusercontent.com/AR-js-org/AR.js/master/data/images/hiro.png"
-      target="_blank"
-      rel="noopener noreferrer"
-    >маркер Hiro</a>.
-    Чтобы повернуть дом и дерево, проведите пальцем по экрану.
-  </p>
-
-  <a-scene
-    vr-mode-ui="enabled: false"
-    arjs="sourceType: webcam; debugUIEnabled: false;"
-  >
-    <a-marker id="hiro" preset="hiro" emitevents="true">
-
-      <!-- Дом и дерево вращаются вместе -->
-      <a-entity id="objects">
-
-        <!-- Дом -->
-        <a-entity position="-0.35 0 0">
-          <a-box
-            position="0 0.35 0"
-            width="1.2"
-            height="0.7"
-            depth="0.9"
-            color="#f0c987"
-          ></a-box>
-
-          <a-cone
-            radius-bottom="0.92"
-            radius-top="0"
-            segments-radial="4"
-            height="0.55"
-            position="0 0.975 0"
-            rotation="0 45 0"
-            color="#af4739"
-          ></a-cone>
-
-          <a-box
-            position="0 0.2 0.46"
-            width="0.24"
-            height="0.4"
-            depth="0.03"
-            color="#59382b"
-          ></a-box>
-
-          <a-box
-            position="-0.36 0.39 0.46"
-            width="0.22"
-            height="0.22"
-            depth="0.03"
-            color="#4798c6"
-          ></a-box>
-
-          <a-box
-            position="0.36 0.39 0.46"
-            width="0.22"
-            height="0.22"
-            depth="0.03"
-            color="#4798c6"
-          ></a-box>
-        </a-entity>
-
-        <!-- Дерево -->
-        <a-entity position="0.75 0 0">
-          <a-cylinder
-            position="0 0.25 0"
-            radius="0.08"
-            height="0.5"
-            color="#79512d"
-          ></a-cylinder>
-
-          <a-sphere
-            position="0 0.7 0"
-            radius="0.35"
-            color="#348a45"
-          ></a-sphere>
-        </a-entity>
-
-      </a-entity>
-    </a-marker>
-
-    <a-entity camera></a-entity>
-  </a-scene>
-
-  <script>
-    const hint = document.getElementById('hint');
-    const marker = document.getElementById('hiro');
-    const objects = document.getElementById('objects');
-
-    marker.addEventListener('markerFound', () => {
-      hint.textContent =
-        'Проведите пальцем по экрану, чтобы повернуть дом и дерево.';
-    });
-
-    marker.addEventListener('markerLost', () => {
-      hint.textContent = 'Наведите камеру на маркер Hiro.';
-    });
-
-    let lastX = null;
-    let angle = 0;
-
-    window.addEventListener('touchstart', (event) => {
-      // Ссылка на маркер должна оставаться нажимаемой.
-      if (event.target.closest('a')) return;
-
-      if (event.touches.length === 1) {
-        lastX = event.touches[0].clientX;
-      }
-    }, { passive: true });
-
-    window.addEventListener('touchmove', (event) => {
-      if (lastX === null || event.touches.length !== 1) return;
-
-      const currentX = event.touches[0].clientX;
-      const difference = currentX - lastX;
-
-      angle += difference * 360 / window.innerWidth;
-      objects.setAttribute('rotation', `0 ${angle} 0`);
-
-      lastX = currentX;
-    }, { passive: true });
-
-    window.addEventListener('touchend', () => {
-      lastX = null;
-    });
-
-    window.addEventListener('touchcancel', () => {
-      lastX = null;
-    });
   </script>
 </body>
 </html>
