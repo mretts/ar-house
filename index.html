@@ -169,61 +169,33 @@
   </div>
 
   <script>
-    const hint = document.getElementById('hint');
-    const marker = document.getElementById('hiro');
-    const objects = document.getElementById('objects');
+  const hint = document.getElementById('hint');
+  const marker = document.getElementById('hiro');
+  const objects = document.getElementById('objects');
 
-    marker.addEventListener('markerFound', () => {
-      hint.textContent =
-        'Нажимайте или удерживайте кнопки, чтобы вращать дом и дерево.';
-    });
+  marker.addEventListener('markerFound', () => {
+    hint.textContent = 'Нажимайте стрелки, чтобы вращать дом и дерево.';
+  });
 
-    marker.addEventListener('markerLost', () => {
-      hint.textContent = 'Наведите камеру на маркер Hiro.';
-    });
+  marker.addEventListener('markerLost', () => {
+    hint.textContent = 'Наведите камеру на маркер Hiro.';
+  });
 
-    let angle = 0;
-    let timer = null;
-    let repeatDelay = null;
+  let angle = 0;
 
-    function rotate(degrees) {
-      angle = (angle + degrees) % 360;
-      objects.setAttribute('rotation', `0 ${angle} 0`);
-    }
+  function rotate(degrees) {
+    angle += degrees;
+    objects.setAttribute('rotation', `0 ${angle} 0`);
+  }
 
-    function stopRotating() {
-      clearTimeout(repeatDelay);
-      clearInterval(timer);
-      repeatDelay = null;
-      timer = null;
-    }
+  document.getElementById('left').addEventListener('click', () => {
+    rotate(-30);
+  });
 
-    function setupButton(id, direction) {
-      const button = document.getElementById(id);
+  document.getElementById('right').addEventListener('click', () => {
+    rotate(30);
+  });
+</script>
 
-      button.addEventListener('pointerdown', (event) => {
-        event.preventDefault();
-        stopRotating();
-        button.setPointerCapture(event.pointerId);
-
-        rotate(direction * 30);
-
-        repeatDelay = setTimeout(() => {
-          timer = setInterval(() => rotate(direction * 5), 50);
-        }, 300);
-      });
-
-      button.addEventListener('pointerup', stopRotating);
-      button.addEventListener('pointercancel', stopRotating);
-      button.addEventListener('lostpointercapture', stopRotating);
-
-      button.addEventListener('click', (event) => {
-        if (event.detail === 0) rotate(direction * 30);
-      });
-    }
-
-    setupButton('left', -1);
-    setupButton('right', 1);
-  </script>
 </body>
 </html>
