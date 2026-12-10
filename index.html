@@ -165,7 +165,7 @@
       const currentX = event.touches[0].clientX;
       const difference = currentX - lastX;
 
-      angle += difference * 0.5;
+      angle += difference * 360 / window.innerWidth;
       objects.setAttribute('rotation', `0 ${angle} 0`);
 
       lastX = currentX;
