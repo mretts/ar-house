@@ -15,6 +15,230 @@
       height: 100%;
       margin: 0;
       overflow: hidden;
+    }
+
+    a-scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    #controls {
+      position: fixed;
+      z-index: 100;
+      left: 1rem;
+      right: 1rem;
+      bottom: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+      font: 16px system-ui, sans-serif;
+    }
+
+    #hint {
+      margin: 0;
+      padding: 0.75rem;
+      border-radius: 0.5rem;
+      background: rgba(23, 51, 74, 0.95);
+      color: white;
+      text-align: center;
+    }
+
+    #hint a {
+      color: #a9dcff;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 1rem;
+    }
+
+    button {
+      min-width: 90px;
+      padding: 0.7rem 1.2rem;
+      border: 0;
+      border-radius: 0.5rem;
+      background: #17334a;
+      color: white;
+      font-size: 24px;
+      touch-action: manipulation;
+    }
+
+    button:active {
+      background: #326487;
+    }
+  </style>
+</head>
+
+<body>
+  <a-scene
+    vr-mode-ui="enabled: false"
+    arjs="sourceType: webcam; debugUIEnabled: false;"
+  >
+    <a-marker id="hiro" preset="hiro" emitevents="true">
+      <a-entity id="objects">
+
+        <!-- Дом -->
+        <a-entity position="-0.35 0 0">
+          <a-box
+            position="0 0.35 0"
+            width="1.2"
+            height="0.7"
+            depth="0.9"
+            color="#f0c987"
+          ></a-box>
+
+          <a-cone
+            radius-bottom="0.92"
+            radius-top="0"
+            segments-radial="4"
+            height="0.55"
+            position="0 0.975 0"
+            rotation="0 45 0"
+            color="#af4739"
+          ></a-cone>
+
+          <a-box
+            position="0 0.2 0.46"
+            width="0.24"
+            height="0.4"
+            depth="0.03"
+            color="#59382b"
+          ></a-box>
+
+          <a-box
+            position="-0.36 0.39 0.46"
+            width="0.22"
+            height="0.22"
+            depth="0.03"
+            color="#4798c6"
+          ></a-box>
+
+          <a-box
+            position="0.36 0.39 0.46"
+            width="0.22"
+            height="0.22"
+            depth="0.03"
+            color="#4798c6"
+          ></a-box>
+        </a-entity>
+
+        <!-- Дерево -->
+        <a-entity position="0.75 0 0">
+          <a-cylinder
+            position="0 0.25 0"
+            radius="0.08"
+            height="0.5"
+            color="#79512d"
+          ></a-cylinder>
+
+          <a-sphere
+            position="0 0.7 0"
+            radius="0.35"
+            color="#348a45"
+          ></a-sphere>
+        </a-entity>
+
+      </a-entity>
+    </a-marker>
+
+    <a-entity camera></a-entity>
+  </a-scene>
+
+  <div id="controls">
+    <p id="hint" role="status">
+      Разрешите доступ к камере и наведите её на
+      <a
+        href="https://raw.githubusercontent.com/AR-js-org/AR.js/master/data/images/hiro.png"
+        target="_blank"
+        rel="noopener noreferrer"
+      >маркер Hiro</a>.
+    </p>
+
+    <div class="buttons">
+      <button id="left" type="button" aria-label="Повернуть влево">↶</button>
+      <button id="right" type="button" aria-label="Повернуть вправо">↷</button>
+    </div>
+  </div>
+
+  <script>
+    const hint = document.getElementById('hint');
+    const marker = document.getElementById('hiro');
+    const objects = document.getElementById('objects');
+
+    marker.addEventListener('markerFound', () => {
+      hint.textContent = 'Нажимайте или удерживайте кнопки, чтобы вращать дом и дерево.';
+    });
+
+    marker.addEventListener('markerLost', () => {
+      hint.textContent = 'Наведите камеру на маркер Hiro.';
+    });
+
+    let angle = 0;
+    let timer = null;
+    let repeatDelay = null;
+
+    function rotate(degrees) {
+      angle = (angle + degrees) % 360;
+      objects.setAttribute('rotation', `0 ${angle} 0`);
+    }
+
+    function stopRotating() {
+      clearTimeout(repeatDelay);
+      clearInterval(timer);
+      repeatDelay = null;
+      timer = null;
+    }
+
+    function setupButton(id, direction) {
+      const button = document.getElementById(id);
+
+      button.addEventListener('pointerdown', (event) => {
+        event.preventDefault();
+        stopRotating();
+        button.setPointerCapture(event.pointerId);
+
+        rotate(direction * 30);
+
+        repeatDelay = setTimeout(() => {
+          timer = setInterval(() => rotate(direction * 5), 50);
+        }, 300);
+      });
+
+      button.addEventListener('pointerup', stopRotating);
+      button.addEventListener('pointercancel', stopRotating);
+      button.addEventListener('lostpointercapture', stopRotating);
+
+      // Поддержка управления с клавиатуры.
+      button.addEventListener('click', (event) => {
+        if (event.detail === 0) rotate(direction * 30);
+      });
+    }
+
+    setupButton('left', -1);
+    setupButton('right', 1);
+  </script>
+</body>
+</html>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Дом и дерево в дополненной реальности</title>
+
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/aframe/build/aframe-ar.js"></script>
+
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
       touch-action: none;
     }
 
